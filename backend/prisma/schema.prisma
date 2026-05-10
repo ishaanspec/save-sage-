@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(cuid())
+  name         String
+  email        String           @unique
+  passwordHash String
+  plan         String           @default("pro")
+  createdAt    DateTime         @default(now())
+  cards        Card[]
+  loyalty      LoyaltyProgram[]
+  transactions Transaction[]
+  reminders    Reminder[]
+}
+
+model Card {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id])
+  name       String
+  bank       String
+  network    String
+  last4      String
+  limit      Float
+  spent      Float
+  points     Int
+  pointValue Float
+  dueDate    DateTime?
+  colorA     String
+  colorB     String
+  categories String
+  createdAt  DateTime      @default(now())
+  txs        Transaction[]
+}
+
+model LoyaltyProgram {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+  type      String
+  miles     Int
+  expiry    DateTime?
+  emoji     String
+  createdAt DateTime @default(now())
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  merchant    String
+  category    String
+  amount      Float
+  date        DateTime
+  cardId      String?
+  card        Card?    @relation(fields: [cardId], references: [id])
+  pointsEarned Int     @default(0)
+  source      String   @default("manual")
+  createdAt   DateTime @default(now())
+}
+
+model Reminder {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  label      String
+  amount     Float
+  dueDate    DateTime
+  recurrence String
+  done       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
